@@ -66,6 +66,7 @@ def assinar(body: bytes) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # console do Windows (cp1252) não imprime "→"
     notas = sys.argv[1] if len(sys.argv) > 1 else ""
     if subprocess.run(["git", "status", "--porcelain"], cwd=REPO, capture_output=True, text=True).stdout.strip():
         sys.exit("há mudanças sem commit")
