@@ -48,7 +48,6 @@ class StampPainter(private val context: Context) {
         val wrap = 0.58f * m
         val logoBase = 0.06f * m
         val offX = OFF_X * m
-        val offY = 0f
         textPaint.textSize = textSize
         textPaint.color = prefs.overlayColor.argb
 
@@ -81,7 +80,7 @@ class StampPainter(private val context: Context) {
                 pos.isRight -> w - blockW - pad - offX
                 else -> pad + offX
             }
-            val y = if (pos.isTop) pad + offY else h - blockH - pad - offY
+            val y = if (pos.isTop) pad else h - blockH - pad
             val right = x + blockW
 
             if (prefs.showBackgroundBox) {
@@ -126,7 +125,7 @@ class StampPainter(private val context: Context) {
             }
         }
 
-        prefs.selectedLogo?.let { name -> drawLogo(canvas, w, h, name, logoBase, pad, offX, offY, prefs.position) }
+        prefs.selectedLogo?.let { name -> drawLogo(canvas, w, h, name, logoBase, pad, offX, prefs.position) }
     }
 
     private fun group(icons: List<Int>, text: String, maxWidth: Float): Group? {
@@ -161,7 +160,7 @@ class StampPainter(private val context: Context) {
         dr.draw(canvas)
     }
 
-    private fun drawLogo(canvas: Canvas, w: Float, h: Float, name: String, base: Float, pad: Float, offX: Float, offY: Float, pos: StampPosition) {
+    private fun drawLogo(canvas: Canvas, w: Float, h: Float, name: String, base: Float, pad: Float, offX: Float, pos: StampPosition) {
         val svg = svgs.getOrPut(name) { runCatching { context.assets.open("logos/$name").use { SVG.getFromInputStream(it) } }.getOrNull() } ?: return
         val box = svg.documentViewBox
         val vw = box?.width()?.takeIf { it > 0 } ?: svg.documentWidth.takeIf { it > 0 } ?: 100f
@@ -175,7 +174,7 @@ class StampPainter(private val context: Context) {
             pos.isRight -> pad + offX
             else -> w - lw - pad - offX
         }
-        val ly = if (pos.isTop) h - lh - pad - offY else pad + offY
+        val ly = if (pos.isTop) h - lh - pad else pad
         val key = "$name@${lw.toInt()}x${lh.toInt()}"
         val bmp = logos.get(key) ?: Bitmap.createBitmap(max(1, lw.toInt()), max(1, lh.toInt()), Bitmap.Config.ARGB_8888).also { b ->
             synchronized(svg) {

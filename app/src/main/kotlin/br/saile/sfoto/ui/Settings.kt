@@ -81,8 +81,8 @@ fun SettingsSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit)
 
 /** Seção que expande ao tocar no título. */
 @Composable
-private fun SettingsSection(title: String, initiallyOpen: Boolean, content: @Composable ColumnScope.() -> Unit) {
-    var open by rememberSaveable(title) { mutableStateOf(initiallyOpen) }
+private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    var open by rememberSaveable(title) { mutableStateOf(false) }
     // leitor de tela: o cabeçalho é um título navegável e diz se a seção está expandida ou recolhida
     val state = stringResource(if (open) R.string.ds_expanded else R.string.ds_collapsed)
     Row(
@@ -105,9 +105,8 @@ fun <T> SettingsChoice(
     title: String,
     options: List<Pair<String, T>>,
     selected: T,
-    initiallyOpen: Boolean = false,
     onSelect: (T) -> Unit,
-) = SettingsSection(title, initiallyOpen) {
+) = SettingsSection(title) {
     // grupo de rádio para o leitor de tela ("1 de 3"); mesmo espaçamento da seção entre as opções
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (label, value) ->

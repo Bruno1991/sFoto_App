@@ -170,7 +170,7 @@ fun GalleryScreen(repo: MediaRepository, onBack: () -> Unit) {
     val selecting = selected.isNotEmpty()
     Scaffold(topBar = {
         if (selecting) TopAppBar(
-            title = { Text(if (selected.size == 1) "1 selecionado" else "${selected.size} selecionados") },
+            title = { Text(selectedTitle(selected.size)) },
             navigationIcon = { IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Filled.Close, stringResource(R.string.camera_cancelar_selecao)) } },
             actions = {
                 IconButton(onClick = { selected = if (selected.size == list.orEmpty().size) emptySet() else list.orEmpty().map { it.uri }.toSet() }) {
@@ -264,6 +264,7 @@ internal fun MediaThumb(
 
 /** Escolhe a frase no singular ou no plural (as mensagens de lote concordam com a quantidade). */
 internal fun plural(n: Int, one: String, many: String) = if (n == 1) one else many
+internal fun selectedTitle(n: Int) = plural(n, "1 selecionado", "$n selecionados")
 private fun movedText(n: Int) = plural(n, "1 arquivo movido para a lixeira.", "$n arquivos movidos para a lixeira.")
 
 @Composable

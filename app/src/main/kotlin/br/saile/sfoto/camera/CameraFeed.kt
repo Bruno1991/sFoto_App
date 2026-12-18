@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import br.saile.sfoto.geo.Geodesy
 import br.saile.sfoto.geo.LatLon
 import br.saile.sfoto.aparelho.HeadingSensor
 import br.saile.sfoto.aparelho.LocationTracker
@@ -54,7 +55,7 @@ internal fun StampFeed(
                 if (wantAddress && addressJob?.isActive != true) addressJob = launch(Dispatchers.IO) {
                     val a = address.resolve(p)
                     stamp.update { cur ->
-                        val here = cur.position == null || AddressResolver.distanceM(cur.position, p) < AddressResolver.SAME_PLACE_M
+                        val here = cur.position == null || Geodesy.distance(cur.position, p) < AddressResolver.SAME_PLACE_M
                         cur.copy(address = if (here) a else null)
                     }
                 }

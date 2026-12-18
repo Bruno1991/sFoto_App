@@ -41,7 +41,7 @@ class MediaRepository(private val context: Context) {
         put(MediaStore.Images.Media.DISPLAY_NAME, name)
         put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
         put(MediaStore.Images.Media.DATE_TAKEN, time)
-        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/sFoto")
+        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, folder(isVideo = false))
         else @Suppress("DEPRECATION") put(MediaStore.Images.Media.DATA, legacyPath(Environment.DIRECTORY_PICTURES, name))
     }
 
@@ -49,7 +49,7 @@ class MediaRepository(private val context: Context) {
         put(MediaStore.Video.Media.DISPLAY_NAME, name)
         put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
         put(MediaStore.Video.Media.DATE_TAKEN, time)
-        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/sFoto")
+        if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Video.Media.RELATIVE_PATH, folder(isVideo = true))
         else @Suppress("DEPRECATION") put(MediaStore.Video.Media.DATA, legacyPath(Environment.DIRECTORY_MOVIES, name))
     }
 
@@ -151,7 +151,7 @@ class MediaRepository(private val context: Context) {
     private fun query(collection: Uri, isVideo: Boolean): List<MediaItem>? {
         val cols = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED, DATE_TAKEN)
         val (where, args) = if (Build.VERSION.SDK_INT >= 29) {
-            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" to arrayOf((if (isVideo) "Movies/sFoto" else "Pictures/sFoto") + "/%")
+            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" to arrayOf(folder(isVideo) + "/%")
         } else {
             @Suppress("DEPRECATION")
             "${MediaStore.MediaColumns.DATA} LIKE ?" to arrayOf("%/" + (if (isVideo) "Movies" else "Pictures") + "/sFoto/%")
@@ -224,6 +224,9 @@ class MediaRepository(private val context: Context) {
     }.getOrNull()
 }
 
+/** Pasta do sFoto no armazenamento compartilhado (RELATIVE_PATH do MediaStore): Pictures/sFoto ou Movies/sFoto. */
+internal fun folder(isVideo: Boolean) = (if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES) + "/sFoto"
+
 /** Coluna "datetaken" (ms): mesmo nome nas tabelas de fotos e de vídeos, em todas as versões do Android. */
 private const val DATE_TAKEN = MediaStore.Images.ImageColumns.DATE_TAKEN
 
@@ -242,7 +245,7 @@ class AddressResolver(context: Context) {
     @Suppress("DEPRECATION")
     fun resolve(p: LatLon): String? {
         synchronized(cacheLock) {
-            last?.let { (at, value) -> if (distanceM(at, p) < SAME_PLACE_M) return value }
+            last?.let { (at, value) -> if (Geodesy.distance(at, p) < SAME_PLACE_M) return value }
         }
         if (!Geocoder.isPresent() || !Internet.available(context)) return null
         val geo = runCatching { geocoder.getFromLocation(p.lat, p.lon, 1)?.firstOrNull() }.getOrNull()
@@ -259,7 +262,5 @@ class AddressResolver(context: Context) {
     companion object {
         /** Abaixo desta distância o endereço é considerado o mesmo (e um resultado atrasado ainda vale). */
         const val SAME_PLACE_M = 30.0
-
-        fun distanceM(a: LatLon, b: LatLon): Double = Geodesy.distance(a, b)
     }
 }

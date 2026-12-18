@@ -83,7 +83,7 @@ internal fun TrashScreen(repo: MediaRepository, trash: MediaTrash, onBack: () ->
     val chosen = list.filter { it.uri in selected }
     Scaffold(topBar = {
         if (selected.isNotEmpty()) TopAppBar(
-            title = { Text(if (selected.size == 1) "1 selecionado" else "${selected.size} selecionados") },
+            title = { Text(selectedTitle(selected.size)) },
             navigationIcon = { IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Filled.Close, stringResource(R.string.camera_cancelar_selecao)) } },
             actions = {
                 IconButton(onClick = { selected = if (selected.size == list.size) emptySet() else list.map { it.uri }.toSet() }) {
