@@ -39,4 +39,4 @@ python tools/publicar.py "o que mudou"   # Release com sFoto.apk e o manifesto a
 
 ## Créditos
 
-© Saile Repo. Desenvolvimento: Elias Bruno Silva e Claude Code. Veio do sFoto do sHub.
+© Saile Repo. Desenvolvimento: Elias Bruno Silva e Claude Code.

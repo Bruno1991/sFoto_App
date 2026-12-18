@@ -126,7 +126,7 @@ class AtualizacaoTest {
 
     @Test
     fun manifestoDeOutroAppERecusado() = runBlocking {
-        publicar(10002, "1.0.2", pacote = "com.saile.shub")
+        publicar(10002, "1.0.2", pacote = "com.exemplo.outro")
         try { atualizador().verificar(); fail() } catch (e: IllegalArgumentException) { }
     }
 

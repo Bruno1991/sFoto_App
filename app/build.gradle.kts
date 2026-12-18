@@ -31,7 +31,7 @@ android {
         // major*10000 + minor*100 + patch
         versionCode = 10001
         versionName = "1.0.1"
-        // atualização: manifesto assinado da última Release deste repositório (como no sHub)
+        // atualização: manifesto assinado da última Release deste repositório
         buildConfigField("String", "REPO", "\"Bruno1991/s_Foto_App\"")
         buildConfigField("String", "MANIFEST_PUBLIC_KEY", "\"$manifestKey\"")
     }
