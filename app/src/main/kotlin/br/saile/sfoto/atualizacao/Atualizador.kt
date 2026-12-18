@@ -9,7 +9,7 @@ import java.net.HttpURLConnection
 data class AppUpdate(val manifest: AppManifest, val link: String)
 
 /**
- * Atualização do próprio app, como no sHub: manifesto assinado da última Release do GitHub → APK com retomada →
+ * Atualização do próprio app: manifesto assinado da última Release do GitHub → APK com retomada →
  * SHA-256 conferido. A instalação fica com o instalador do Android (o usuário confirma), e o Android ainda exige a
  * mesma assinatura do app instalado.
  *

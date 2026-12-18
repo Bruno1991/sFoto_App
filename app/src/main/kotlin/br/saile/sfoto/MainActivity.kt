@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // como no sHub: confere a Release ao abrir (qualquer internet) e a cada 6 h no Wi-Fi, em segundo plano
+        // confere a Release ao abrir (qualquer internet) e a cada 6 h no Wi-Fi, em segundo plano
         AgendaAtualizacao.agendar(this)
         if (savedInstanceState == null) lifecycleScope.launch { Atualizacoes.verificar(applicationContext) }
         setContent {

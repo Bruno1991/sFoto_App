@@ -19,8 +19,7 @@ class CorruptDownloadException(name: String) : IOException("Arquivo corrompido: 
 class NoNetworkException(message: String) : IOException(message)
 
 /**
- * Download com retomada (HTTP Range), como o do sHub, mas seguindo o redirecionamento do GitHub (o APK da Release
- * sai de outro endereço). Continua do byte em que parou, nunca grava além do tamanho do manifesto, não aceita página
+ * Download com retomada (HTTP Range), seguindo o redirecionamento do GitHub (o APK da Release sai de outro endereço). Continua do byte em que parou, nunca grava além do tamanho do manifesto, não aceita página
  * HTML (portal de Wi-Fi) no lugar do arquivo, calcula o SHA-256 durante o download e faz fsync no fim.
  */
 class Baixador(private val abrir: (String) -> HttpURLConnection) {

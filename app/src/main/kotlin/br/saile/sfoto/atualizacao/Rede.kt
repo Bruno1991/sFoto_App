@@ -8,7 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Redes da atualização, como no sHub: a automática só no Wi-Fi sem cobrança; a que o usuário pede usa qualquer rede
+ * Redes da atualização: a automática só no Wi-Fi sem cobrança; a que o usuário pede usa qualquer rede
  * com internet validada (dados móveis também). A conexão é aberta direto na rede escolhida.
  */
 object Rede {

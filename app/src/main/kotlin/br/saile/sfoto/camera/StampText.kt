@@ -22,7 +22,7 @@ data class StampData(
     val fixTime: Long? = null,
 )
 
-/** Textos do carimbo, no formato do sFoto original (função pura, testada). */
+/** Textos do carimbo (funções puras, testadas). */
 object StampText {
     const val UNAVAILABLE = "indisponível"
 
@@ -89,8 +89,8 @@ object StampText {
         "sFoto_VID_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).apply { timeZone = zone }.format(Date(time)) + ".mp4"
 
     /**
-     * Linha de endereço do carimbo, como no sFoto original: "Rua - Bairro - Cidade-UF". Partes vazias somem;
-     * só a cidade (do pacote offline) dá "Cidade-UF". Nada conhecido → null.
+     * Linha de endereço do carimbo: "Rua - Bairro - Cidade-UF". Partes vazias somem; só a cidade dá "Cidade-UF".
+     * Nada conhecido → null.
      */
     fun addressLine(street: String?, district: String?, city: String?, uf: String?): String? {
         val place = listOfNotNull(city?.trim()?.ifBlank { null }, uf?.trim()?.ifBlank { null }?.let(::ufOf)).joinToString("-")

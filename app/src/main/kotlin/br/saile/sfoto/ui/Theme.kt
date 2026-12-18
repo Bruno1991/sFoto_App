@@ -12,8 +12,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Cores de campo: fundo escuro, contraste alto (legível no sol), acentos com significado fixo. */
-object SFotoColors {
+/** Cores de campo: fundo escuro, contraste alto (legível no sol). */
+private object SFotoColors {
     val Background = Color(0xFF0E1116)
     val Surface = Color(0xFF171B22)
     val SurfaceHigh = Color(0xFF222832)
@@ -22,12 +22,9 @@ object SFotoColors {
     val OnSurfaceMuted = Color(0xFFAAB3C0)
     val Primary = Color(0xFF4C9AFF)
     val OnPrimary = Color(0xFF00172E)
-    val Ok = Color(0xFF22C55E)
-    val Warn = Color(0xFFF59E0B)
+    val Secondary = Color(0xFF34D399)
+    val Tertiary = Color(0xFFFBBF24)
     val Danger = Color(0xFFEF4444)
-    val Gis = Color(0xFF34D399)
-    val Route = Color(0xFFFBBF24)
-    val Camera = Color(0xFFFB7185)
 }
 
 private val scheme = darkColorScheme(
@@ -35,8 +32,8 @@ private val scheme = darkColorScheme(
     onPrimary = SFotoColors.OnPrimary,
     primaryContainer = Color(0xFF12365F),
     onPrimaryContainer = Color(0xFFD6E6FF),
-    secondary = SFotoColors.Gis,
-    tertiary = SFotoColors.Route,
+    secondary = SFotoColors.Secondary,
+    tertiary = SFotoColors.Tertiary,
     background = SFotoColors.Background,
     onBackground = SFotoColors.OnSurface,
     surface = SFotoColors.Surface,
@@ -72,6 +69,3 @@ private val shapes = Shapes(
 fun SFotoTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes, content = content)
 }
-
-/** Alvo mínimo de toque em campo (luva, mão suada): maior que os 48 dp do Material. */
-val MinTouch = 56.dp

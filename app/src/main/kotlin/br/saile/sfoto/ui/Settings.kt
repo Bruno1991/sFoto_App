@@ -8,23 +8,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,13 +46,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /*
- * Tela "Configurações" das ferramentas (padrão do sFoto original): barra com voltar, chaves e seções que expandem.
- * Escolha única = opção em pílula destacada; escolha múltipla = linha com caixa de marcação. Usada pelo sFoto e pelo sGis.
+ * Tela "Configurações": barra com voltar, chaves e seções que expandem; escolha única = opção em pílula destacada.
  */
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Scaffold(topBar = { SFotoTopBar(stringResource(R.string.ds_settings), onBack) }, containerColor = MaterialTheme.colorScheme.background) { inner ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.ds_settings), style = MaterialTheme.typography.titleLarge, maxLines = 1) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.camera_voltar)) } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = content)
     }
 }
@@ -68,18 +79,9 @@ fun SettingsSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit)
     }
 }
 
-/**
- * Seção que expande ao tocar no título. [supporting] = linha de resumo sob o título; [nested] = subseção dentro
- * de outra seção (título menor, sem recuo extra).
- */
+/** Seção que expande ao tocar no título. */
 @Composable
-fun SettingsSection(
-    title: String,
-    initiallyOpen: Boolean = false,
-    supporting: String? = null,
-    nested: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+private fun SettingsSection(title: String, initiallyOpen: Boolean, content: @Composable ColumnScope.() -> Unit) {
     var open by rememberSaveable(title) { mutableStateOf(initiallyOpen) }
     // leitor de tela: o cabeçalho é um título navegável e diz se a seção está expandida ou recolhida
     val state = stringResource(if (open) R.string.ds_expanded else R.string.ds_collapsed)
@@ -87,21 +89,14 @@ fun SettingsSection(
         Modifier.fillMaxWidth()
             .semantics { heading(); stateDescription = state }
             .clickable { open = !open }
-            .padding(horizontal = if (nested) 0.dp else 16.dp, vertical = if (nested) 10.dp else 14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = if (nested) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             stringResource(if (open) R.string.ds_collapse else R.string.ds_expand))
     }
-    if (open) Column(Modifier.padding(horizontal = if (nested) 0.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    if (open) Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
 }
 
 /** Seção de escolha única: cada opção em pílula, a selecionada destacada. */
@@ -128,27 +123,5 @@ fun <T> SettingsChoice(
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
             )
         }
-    }
-}
-
-/** Linha de escolha múltipla: ícone opcional, rótulo, linha de apoio e caixa de marcação (a linha toda alterna). */
-@Composable
-fun SettingsCheckbox(
-    label: String,
-    checked: Boolean,
-    onToggle: () -> Unit,
-    supporting: String? = null,
-    leading: (@Composable () -> Unit)? = null,
-) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }).padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (leading != null) { leading(); Spacer(Modifier.width(12.dp)) }
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Checkbox(checked = checked, onCheckedChange = null)
     }
 }

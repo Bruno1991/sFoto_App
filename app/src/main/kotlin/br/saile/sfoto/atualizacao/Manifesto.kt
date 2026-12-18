@@ -26,7 +26,7 @@ data class AppManifest(val versionCode: Long, val versionName: String, val size:
 class ManifestRejectedException : java.io.IOException("Manifesto com assinatura inválida")
 
 /**
- * Verifica a assinatura ECDSA P-256 (DER/Base64) dos manifestos com as chaves públicas embutidas no app, como no sHub.
+ * Verifica a assinatura ECDSA P-256 (DER/Base64) dos manifestos com as chaves públicas embutidas no app.
  * Aceita mais de uma chave (vírgula, espaço ou linha): um manifesto vale se qualquer uma conferir, o que permite trocar
  * a chave de publicação sem deixar os aparelhos sem atualização.
  */

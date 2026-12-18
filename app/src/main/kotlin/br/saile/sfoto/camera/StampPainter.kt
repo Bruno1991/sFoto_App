@@ -18,7 +18,7 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Carimbo do sFoto original, desenhado num Canvas do tamanho do quadro da câmera (prévia, foto e vídeo).
+ * Carimbo do sFoto, desenhado num Canvas do tamanho do quadro da câmera (prévia, foto e vídeo).
  * Proporções relativas ao menor lado: texto 2,7%, margem 2,8%, ícone 1,2× o texto, quebra em 58%,
  * logo 6% (ajustado à proporção), no canto diagonal oposto ao carimbo.
  */
@@ -95,7 +95,7 @@ class StampPainter(private val context: Context) {
                 val iconTop = (baseline - icon * 0.85f).toInt()
                 when {
                     pos.isRight -> {
-                        // texto alinhado à direita e ícones depois do texto, como no sFoto original
+                        // texto alinhado à direita e ícones depois do texto
                         val textRight = right - pad
                         var ix = textRight - icon
                         for (i in g.icons.indices.reversed()) {
@@ -135,7 +135,7 @@ class StampPainter(private val context: Context) {
         return Group(icons, lines, FloatArray(lines.size) { textPaint.measureText(lines[it]) })
     }
 
-    /** Quebra por palavras na largura máxima (mesmo critério do original). */
+    /** Quebra por palavras na largura máxima. */
     private fun wrap(text: String, maxWidth: Float): List<String> {
         if (text.isEmpty()) return emptyList()
         if (textPaint.measureText(text) <= maxWidth) return listOf(text)

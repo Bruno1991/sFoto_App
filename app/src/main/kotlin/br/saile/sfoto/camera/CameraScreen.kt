@@ -91,13 +91,13 @@ private enum class SFotoPage { CAMERA, SETTINGS, GALLERY }
 
 /**
  * sFoto: câmera técnica de campo com carimbo (UTM, GEO, altitude, azimute, data/hora, endereço, operador e logo)
- * gravado na foto e no vídeo — porte fiel do sFoto original.
+ * gravado na foto e no vídeo.
  *
- * Organização (2.7.0): esta tela monta a câmera e a prévia; [CaptureActions] fotografa e grava; [StampFeed] mantém
+ * Organização: esta tela monta a câmera e a prévia; [CaptureActions] fotografa e grava; [StampFeed] mantém
  * os dados do carimbo (sensores presos ao ciclo de vida); [CameraTopBar]/[CameraBottomBar] são os controles.
  */
 @Composable
-fun CameraScreen(onBack: () -> Unit, place: PlaceLookup = { null }) {
+fun CameraScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val store = remember { PhotoPrefsStore(context) }
     val repo = remember { MediaRepository(context) }
@@ -109,7 +109,7 @@ fun CameraScreen(onBack: () -> Unit, place: PlaceLookup = { null }) {
     LockPortrait()
     BackHandler(enabled = page != SFotoPage.CAMERA) { page = SFotoPage.CAMERA }
     when (page) {
-        SFotoPage.CAMERA -> CameraPage(prefs, repo, place, ::update, onBack, onSettings = { page = SFotoPage.SETTINGS }, onGallery = { page = SFotoPage.GALLERY })
+        SFotoPage.CAMERA -> CameraPage(prefs, repo, ::update, onBack, onSettings = { page = SFotoPage.SETTINGS }, onGallery = { page = SFotoPage.GALLERY })
         SFotoPage.SETTINGS -> PhotoSettingsScreen(prefs, ::update) { page = SFotoPage.CAMERA }
         SFotoPage.GALLERY -> GalleryScreen(repo) { page = SFotoPage.CAMERA }
     }
@@ -119,7 +119,6 @@ fun CameraScreen(onBack: () -> Unit, place: PlaceLookup = { null }) {
 private fun CameraPage(
     prefs: PhotoPrefs,
     repo: MediaRepository,
-    place: PlaceLookup,
     onPrefs: (PhotoPrefs) -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
@@ -128,8 +127,7 @@ private fun CameraPage(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val painter = remember { StampPainter(context) }
-    val currentPlace by rememberUpdatedState(place)
-    val address = remember { AddressResolver(context) { currentPlace(it) } }
+    val address = remember { AddressResolver(context) }
     val tracker = remember { LocationTracker(context) }
     val sound = remember { MediaActionSound().apply { load(MediaActionSound.SHUTTER_CLICK); load(MediaActionSound.START_VIDEO_RECORDING); load(MediaActionSound.STOP_VIDEO_RECORDING) } }
 
@@ -172,7 +170,7 @@ private fun CameraPage(
     StampFeed(stamp, tracker, address, hasLocation, locationRequest, prefs.showAddress)
     LaunchedEffect(Unit) { ui.lastThumb = withContext(Dispatchers.IO) { repo.list().firstOrNull()?.let { repo.thumbnail(it, 192) } } }
 
-    // câmera + efeito de sobreposição (o carimbo vai para prévia, foto e vídeo), como no sFoto original:
+    // câmera + efeito de sobreposição (o carimbo vai para prévia, foto e vídeo):
     // foto = Preview + ImageCapture (resolução máxima 4:3); vídeo = Preview + VideoCapture com áudio.
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     val bound = rememberBoundCamera(hasCamera, ui.videoMode, prefs, deviceRotation, previewView, painter, stamp, lifecycleOwner) {
@@ -243,7 +241,7 @@ private fun CameraPage(
                 onSettings = { ui.leave(onSettings) },
             )
 
-            // prévia (o carimbo já vem desenhado pelo efeito): ocupa a altura até a proporção do sFoto original;
+            // prévia (o carimbo já vem desenhado pelo efeito): ocupa a altura até a proporção da prévia;
             // o corte lateral da prévia é menor que a margem do carimbo, então ele continua inteiro na tela
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 if (hasCamera) {
@@ -489,7 +487,7 @@ private fun PreviewGestures(
 }
 
 /**
- * Largura/altura da prévia de foto: mais alta que o quadro 3:4 (como no sFoto original), cortando dos lados no máximo
+ * Largura/altura da prévia de foto: mais alta que o quadro 3:4, cortando dos lados no máximo
  * a margem do carimbo menos uma folga de 1% — assim o carimbo e o logo aparecem sempre inteiros.
  */
 private const val PREVIEW_ASPECT = 0.75f * (1f - 2f * (StampPainter.EDGE_INSET - 0.01f))

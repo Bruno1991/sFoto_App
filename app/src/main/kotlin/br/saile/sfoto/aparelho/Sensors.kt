@@ -33,24 +33,18 @@ class LocationTracker(private val context: Context) {
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    /** Precisa ou aproximada (Android 12+ deixa escolher "Aproximada"): basta para o "Minha localização" do sGis. */
-    fun hasAnyPermission(): Boolean = hasPermission() ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
-    /** Provedores permitidos: GPS só com permissão precisa (senão SecurityException); rede com qualquer uma. */
-    private fun providers(): List<String> =
-        if (hasPermission()) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER) else listOf(LocationManager.NETWORK_PROVIDER)
+    private val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
 
     @SuppressLint("MissingPermission")
-    fun lastKnown(): Location? = if (!hasAnyPermission()) null else
-        providers()
+    private fun lastKnown(): Location? = if (!hasPermission()) null else
+        providers
             .filter { lm.isProviderEnabled(it) }
             .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
 
     @SuppressLint("MissingPermission")
     fun updates(intervalMs: Long = 1000): Flow<Location> = callbackFlow {
-        if (!hasAnyPermission()) { close(); return@callbackFlow }
+        if (!hasPermission()) { close(); return@callbackFlow }
         var best: Location? = null
         val listener = LocationListener { loc ->
             val b = best
@@ -59,7 +53,7 @@ class LocationTracker(private val context: Context) {
             if (better) { best = loc; trySend(loc) }
         }
         lastKnown()?.takeIf { System.currentTimeMillis() - it.time < 120_000 }?.let { best = it; trySend(it) }
-        for (p in providers()) {
+        for (p in providers) {
             if (runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)) {
                 runCatching { lm.requestLocationUpdates(p, intervalMs, 0f, listener, Looper.getMainLooper()) }
             }
@@ -68,15 +62,14 @@ class LocationTracker(private val context: Context) {
     }.conflate()
 }
 
-/** Azimute magnético→verdadeiro em graus (0 = norte), suavizado, já corrigido pela rotação da tela. */
+/** Azimute magnético em graus (0 = norte magnético), suavizado, já corrigido pela rotação da tela (o EXIF diz "M"). */
 class HeadingSensor(private val context: Context) {
     private val sm = context.getSystemService(SensorManager::class.java)
     private val wm = context.getSystemService(WindowManager::class.java)
 
     val available: Boolean get() = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null
 
-    /** [declination] em graus (GeomagneticField) para converter para norte verdadeiro. */
-    fun headings(declination: () -> Float = { 0f }): Flow<Int> = callbackFlow {
+    fun headings(): Flow<Int> = callbackFlow {
         val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: run { close(); return@callbackFlow }
         val rot = FloatArray(9)
         val remapped = FloatArray(9)
@@ -100,8 +93,7 @@ class HeadingSensor(private val context: Context) {
                 }
                 SensorManager.remapCoordinateSystem(rot, x, y, remapped)
                 SensorManager.getOrientation(remapped, orient)
-                var deg = Math.toDegrees(orient[0].toDouble()).toFloat() + declination()
-                deg = (deg + 360f) % 360f
+                val deg = (Math.toDegrees(orient[0].toDouble()).toFloat() + 360f) % 360f
                 smooth = if (smooth.isNaN()) deg else {
                     var d = deg - smooth
                     if (d > 180) d -= 360f

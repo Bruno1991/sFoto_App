@@ -30,10 +30,7 @@ data class MediaItem(val uri: Uri, val name: String, val isVideo: Boolean, val s
 /** Dados guardados no momento da captura (Metadados → "Dados do overlay" e "Gerar rota"). */
 data class CaptureInfo(val lines: List<String>, val position: LatLon?)
 
-/**
- * Mídia do sFoto pelo MediaStore. Só aparece o que o próprio app gravou (sem permissão de ler a galeria),
- * como no sFoto original.
- */
+/** Mídia do sFoto pelo MediaStore. Só aparece o que o próprio app gravou (sem permissão de ler a galeria). */
 class MediaRepository(private val context: Context) {
     private val resolver = context.contentResolver
     private val infoFile = File(context.filesDir, "sfoto_media.json")
@@ -79,7 +76,7 @@ class MediaRepository(private val context: Context) {
     private fun legacyPath(dir: String, name: String) =
         File(File(Environment.getExternalStoragePublicDirectory(dir), "sFoto").apply { mkdirs() }, name).absolutePath
 
-    /** EXIF da foto, como no sFoto original (data, GPS, altitude, direção, software, operador e comentário). */
+    /** EXIF da foto (data, GPS, altitude, direção, software, operador e comentário). */
     fun writeExif(uri: Uri, d: StampData) = runCatching {
         resolver.openFileDescriptor(uri, "rw")?.use { fd ->
             val exif = ExifInterface(fd.fileDescriptor)
@@ -231,58 +228,31 @@ class MediaRepository(private val context: Context) {
 private const val DATE_TAKEN = MediaStore.Images.ImageColumns.DATE_TAKEN
 
 /**
- * O que o banco offline de endereços sabe de uma coordenada: município/UF (setores censitários em `AddressDb`),
- * rua, bairro e se é setor urbano. Null fora da cobertura ou sem pacote.
+ * Endereço do carimbo ("Rua - Bairro - Cidade-UF") pelo Geocoder do Android, com internet validada em qualquer rede
+ * (Wi-Fi ou dados móveis). Sem internet devolve null: o carimbo fica sem endereço em vez de repetir um endereço antigo.
  */
-data class OfflinePlace(
-    val city: String?,
-    val uf: String?,
-    val street: String? = null,
-    val district: String? = null,
-    /** true = setor urbano, false = rural, null = sem banco de endereços. */
-    val urban: Boolean? = null,
-)
-
-typealias PlaceLookup = (LatLon) -> OfflinePlace?
-
-/**
- * Endereço do carimbo ("Rua - Bairro - Cidade-UF"): o [place] (endereço sem internet, quando houver) vem primeiro e o
- * Geocoder do Android completa o que faltar, com internet em qualquer rede (Wi-Fi ou dados móveis) e nunca na zona
- * rural. Sem os dois devolve null: o carimbo fica sem endereço em vez de repetir um endereço antigo.
- */
-class AddressResolver(context: Context, private val place: PlaceLookup) {
+class AddressResolver(context: Context) {
     private val context = context.applicationContext
     private val geocoder = Geocoder(this.context, Formats.PT_BR)
     private val cacheLock = Any()
+
+    /** Última consulta feita com internet (com ou sem resposta): vale para os pontos a menos de [SAME_PLACE_M]. */
     private var last: Pair<LatLon, String?>? = null
-    private var lastHadStreet = false
-    private var lastWasOnline = false
 
     @Suppress("DEPRECATION")
     fun resolve(p: LatLon): String? {
-        val online = Geocoder.isPresent() && Internet.available(context)
-        // repete o último resultado perto do mesmo ponto; só refaz se agora a internet permite completar o que faltou
-        // ou se o resultado anterior era nulo sem rede (ex.: OfflineData ainda carregando).
         synchronized(cacheLock) {
-            last?.let { (at, value) ->
-                if (distanceM(at, p) < SAME_PLACE_M && (lastHadStreet || lastWasOnline || (value != null && !online))) return value
-            }
+            last?.let { (at, value) -> if (distanceM(at, p) < SAME_PLACE_M) return value }
         }
-        val offline = runCatching { place(p) }.getOrNull()
-        val askOnline = online && offline?.urban != false && (offline?.street == null || offline.district == null)
-        val geo = if (askOnline) runCatching { geocoder.getFromLocation(p.lat, p.lon, 1)?.firstOrNull() }.getOrNull() else null
-        val street = offline?.street ?: geo?.thoroughfare
+        if (!Geocoder.isPresent() || !Internet.available(context)) return null
+        val geo = runCatching { geocoder.getFromLocation(p.lat, p.lon, 1)?.firstOrNull() }.getOrNull()
         val value = StampText.addressLine(
-            street = street,
-            district = offline?.district ?: geo?.subLocality,
-            city = offline?.city ?: geo?.locality ?: geo?.subAdminArea,
-            uf = offline?.uf ?: geo?.adminArea,
+            street = geo?.thoroughfare,
+            district = geo?.subLocality,
+            city = geo?.locality ?: geo?.subAdminArea,
+            uf = geo?.adminArea,
         )
-        synchronized(cacheLock) {
-            last = p to value
-            lastHadStreet = street != null
-            lastWasOnline = online
-        }
+        synchronized(cacheLock) { last = p to value }
         return value
     }
 

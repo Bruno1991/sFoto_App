@@ -16,7 +16,7 @@ enum class StampPosition(val label: String) {
     val isCenter get() = this == BOTTOM_CENTER
 }
 
-/** Cores do carimbo (as mesmas do sFoto original). */
+/** Cores do carimbo. */
 enum class OverlayColor(val label: String, val argb: Int) {
     YELLOW("Amarelo", 0xFFFFFF00.toInt()),
     GREEN("Verde", 0xFF00FF00.toInt()),

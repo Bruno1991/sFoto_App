@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 /**
  * Dados do carimbo enquanto a câmera está na tela: posição (GPS), rumo (bússola), hora e endereço.
  *
- * Presos ao ciclo de vida (2.7.0): só rodam com a tela visível (STARTED). App em segundo plano ou tela desligada param
+ * Presos ao ciclo de vida: só rodam com a tela visível (STARTED). App em segundo plano ou tela desligada param
  * o GPS, a bússola e o relógio (bateria); ao voltar, recomeçam sozinhos. [locationRequest] muda quando o usuário pede
  * "Atualizar localização" (assina o GPS de novo).
  */

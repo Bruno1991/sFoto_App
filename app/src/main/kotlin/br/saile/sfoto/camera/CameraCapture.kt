@@ -31,8 +31,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Estado da tela da câmera que as ações de captura mudam (o Compose observa). Separado da tela no 2.7.0: a tela
- * desenha, [CaptureActions] fotografa e grava.
+ * Estado da tela da câmera que as ações de captura mudam (o Compose observa): a tela desenha, [CaptureActions]
+ * fotografa e grava.
  */
 internal class CameraUi {
     var videoMode by mutableStateOf(false)

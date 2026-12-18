@@ -18,7 +18,7 @@ import br.saile.sfoto.ui.SettingsChoice
 import br.saile.sfoto.ui.SettingsScreen
 import br.saile.sfoto.ui.SettingsSwitch
 
-/** Configurações do sFoto, como no original: chaves, Posição, Cor da fonte e Selecionar Logo. */
+/** Configurações do sFoto: chaves, Posição, Cor da fonte, Selecionar Logo e a atualização do app. */
 @Composable
 fun PhotoSettingsScreen(prefs: PhotoPrefs, onChange: (PhotoPrefs) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current

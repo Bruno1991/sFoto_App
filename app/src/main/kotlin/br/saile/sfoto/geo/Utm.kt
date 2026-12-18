@@ -1,7 +1,6 @@
 package br.saile.sfoto.geo
 
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.pow
@@ -17,10 +16,8 @@ data class LatLon(val lat: Double, val lon: Double) {
     }
 }
 
-/** Coordenada UTM. [band] é a letra de latitude (ex.: 'L'); [south] define o hemisfério. */
+/** Coordenada UTM. [band] é a letra de latitude (ex.: 'L'). */
 data class Utm(val zone: Int, val band: Char, val easting: Double, val northing: Double) {
-    val south: Boolean get() = band < 'N'
-
     /** Ex.: "20L 669378 8736729". */
     fun format(): String = String.format(Locale.ROOT, "%d%c %.0f %.0f", zone, band, easting, northing)
 }
@@ -55,8 +52,8 @@ object UtmConverter {
             (35 * E6 / 3072) * sin(6 * phi)
         )
 
-    fun toUtm(p: LatLon, forceZone: Int? = null): Utm {
-        val zone = forceZone ?: zoneOf(p.lon)
+    fun toUtm(p: LatLon): Utm {
+        val zone = zoneOf(p.lon)
         val phi = Math.toRadians(p.lat)
         val n = A / sqrt(1 - E2 * sin(phi).pow(2))
         val t = tan(phi).pow(2)
@@ -69,40 +66,4 @@ object UtmConverter {
         if (p.lat < 0) northing += FALSE_NORTHING_SOUTH
         return Utm(zone, bandOf(p.lat), easting, northing)
     }
-
-    fun toLatLon(u: Utm): LatLon {
-        val x = u.easting - FALSE_EASTING
-        val y = if (u.south) u.northing - FALSE_NORTHING_SOUTH else u.northing
-        val mu = y / K0 / (A * (1 - E2 / 4 - 3 * E4 / 64 - 5 * E6 / 256))
-        val e1 = (1 - sqrt(1 - E2)) / (1 + sqrt(1 - E2))
-        val phi1 = mu + (3 * e1 / 2 - 27 * e1.pow(3) / 32) * sin(2 * mu) +
-            (21 * e1 * e1 / 16 - 55 * e1.pow(4) / 32) * sin(4 * mu) +
-            (151 * e1.pow(3) / 96) * sin(6 * mu) + (1097 * e1.pow(4) / 512) * sin(8 * mu)
-        val n1 = A / sqrt(1 - E2 * sin(phi1).pow(2))
-        val t1 = tan(phi1).pow(2)
-        val c1 = EP2 * cos(phi1).pow(2)
-        val r1 = A * (1 - E2) / (1 - E2 * sin(phi1).pow(2)).pow(1.5)
-        val d = x / (n1 * K0)
-        val lat = phi1 - (n1 * tan(phi1) / r1) * (d * d / 2 - (5 + 3 * t1 + 10 * c1 - 4 * c1 * c1 - 9 * EP2) * d.pow(4) / 24 +
-            (61 + 90 * t1 + 298 * c1 + 45 * t1 * t1 - 252 * EP2 - 3 * c1 * c1) * d.pow(6) / 720)
-        val lon = centralMeridian(u.zone) + (d - (1 + 2 * t1 + c1) * d.pow(3) / 6 +
-            (5 - 2 * c1 + 28 * t1 - 3 * c1 * c1 + 8 * EP2 + 24 * t1 * t1) * d.pow(5) / 120) / cos(phi1)
-        return LatLon(Math.toDegrees(lat), Math.toDegrees(lon))
-    }
-
-    /** "11°25'24.9\"S 61°26'50.8\"W". */
-    fun formatDms(p: LatLon): String {
-        fun part(v: Double, pos: Char, neg: Char): String {
-            val av = abs(v)
-            var d = floor(av).toInt()
-            var m = floor((av - d) * 60).toInt()
-            var s = ((av - d) * 60 - m) * 60
-            if (s >= 59.95) { s = 0.0; m += 1 }
-            if (m >= 60) { m = 0; d += 1 }
-            return String.format(Locale.ROOT, "%d°%02d'%04.1f\"%c", d, m, s, if (v < 0) neg else pos)
-        }
-        return part(p.lat, 'N', 'S') + " " + part(p.lon, 'E', 'W')
-    }
-
-    fun formatDecimal(p: LatLon, digits: Int = 6): String = String.format(Locale.ROOT, "%.${digits}f, %.${digits}f", p.lat, p.lon)
 }

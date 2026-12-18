@@ -1,4 +1,4 @@
-"""Publica uma versão do sFoto, como o `publish-app` do sHub: Release `vX.Y.Z` com `sFoto.apk`, `app_manifest.json`
+"""Publica uma versão do sFoto: Release `vX.Y.Z` com `sFoto.apk`, `app_manifest.json`
 e `app_manifest.json.sig` (ECDSA P-256, chave privada em C:\\dev\\.secrets\\sfoto-manifest-signing.pem). O app confere a
 assinatura com as chaves de `config/manifest_public_key.txt` antes de oferecer a atualização.
 
@@ -41,7 +41,7 @@ def build_tools() -> Path:
 
 
 def canonical(obj: dict) -> bytes:
-    """O mesmo JSON canônico do sHub: chaves em ordem, sem espaços, UTF-8."""
+    """JSON canônico: chaves em ordem, sem espaços, UTF-8 (os bytes assinados são os publicados)."""
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 

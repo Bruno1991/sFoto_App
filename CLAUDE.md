@@ -31,20 +31,19 @@ antes. Repo público Bruno1991/s_Foto_App (só `main`; os branches `arquivo/*` f
 - `camera/`: o sFoto do sHub (Compose): `CameraScreen` com as páginas câmera, galeria e configurações; `CameraCapture`
   (foto e vídeo), `StampPainter`/`StampText` (carimbo), `MediaRepository` (MediaStore, EXIF, `AddressResolver`),
   `MediaTrash`/`MediaIndex` (lixeira), `PhotoPrefs` (SharedPreferences).
-- `atualizacao/`: a atualização do app, no modelo do sHub (`AppUpdater`, `ManifestVerifier`, `ApkInstaller`,
-  `UpdateWorker`): o app lê `releases/latest/download/app_manifest.json` (+ `.sig`) do GitHub, confere a assinatura ECDSA
+- `atualizacao/`: a atualização do app, no modelo do sHub (`Atualizador`, `Baixador`, `ManifestVerifier`, `Instalador`,
+  `TrabalhoAtualizacao`, estado em `Atualizacoes`, tela em `CartaoAtualizacao`): o app lê `releases/latest/download/app_manifest.json` (+ `.sig`) do GitHub, confere a assinatura ECDSA
   P-256 com `config/manifest_public_key.txt` (embutida no `BuildConfig`), baixa `releases/download/vX.Y.Z/sFoto.apk` com
   retomada e SHA-256 e entrega ao instalador. Ao abrir: qualquer internet; a cada 6 h (WorkManager): só Wi-Fi sem
   cobrança, baixa sozinho e notifica. Diferença do sHub: sem Worker (lê a Release pública direto) e o download segue o
   redirecionamento do GitHub. O cartão fica no fim de Configurações; um ponto na engrenagem avisa versão nova.
-- `geo/` (UTM, geodésia), `aparelho/` (GPS, bússola, rota, `Internet`), `comum/` (formatos), `ui/` (tema e telas de
-  configuração), vindos do núcleo do sHub.
+- `geo/` (UTM, distância), `aparelho/` (GPS, bússola, rota, `Internet`), `comum/` (formatos), `ui/` (tema, tela de
+  configurações), vindos do núcleo do sHub e reduzidos ao que o sFoto usa (limpeza de 18/12/2026).
 
 ## Regras
 
-- Endereço pelo Geocoder com internet validada em qualquer rede (Wi-Fi ou dados móveis), decisão do Bruno. O `place`
-  (endereço sem internet, que no sHub vem do banco de endereços e barra o Geocoder na zona rural) fica vazio aqui: o
-  sFoto não tem banco de endereços, então o Geocoder é consultado em qualquer lugar.
+- Endereço pelo Geocoder com internet validada em qualquer rede (Wi-Fi ou dados móveis), decisão do Bruno. O sFoto não
+  tem banco de endereços (o `place`/`OfflinePlace` do sHub foi removido): o Geocoder é consultado em qualquer lugar.
 - Arquivos: `sFoto_yyyyMMdd_HHmmss_SSS.jpg` e `sFoto_VID_...mp4`, em `Pictures/sFoto` e `Movies/sFoto`.
 - Correção que também valha para o sHub: o sHub tem a própria cópia, e cada uma é mudada no seu repositório.
 - Testes no Galaxy A23 (`adb -s RX8TA06NC3W`): o celular pode estar na mão do Bruno; print antes de cada toque.

@@ -22,7 +22,7 @@ import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
 /**
- * Atualização automática, como no sHub: a cada 6 h, só no Wi-Fi sem cobrança e com espaço, confere a Release e baixa o
+ * Atualização automática: a cada 6 h, só no Wi-Fi sem cobrança e com espaço, confere a Release e baixa o
  * APK novo. O APK nunca é instalado sozinho (o Android exige toque): uma notificação leva à instalação. Se o Wi-Fi
  * cair, o download retoma na próxima rodada.
  */
