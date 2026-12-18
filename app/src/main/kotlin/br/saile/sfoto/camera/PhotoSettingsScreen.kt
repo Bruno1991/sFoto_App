@@ -1,6 +1,7 @@
 package br.saile.sfoto.camera
 
 import br.saile.sfoto.R
+import br.saile.sfoto.atualizacao.CartaoAtualizacao
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,5 +49,7 @@ fun PhotoSettingsScreen(prefs: PhotoPrefs, onChange: (PhotoPrefs) -> Unit, onBac
         SettingsChoice(stringResource(R.string.camera_selecionar_logo), listOf<Pair<String, String?>>("Nenhuma" to null) + logos.map { it to it }, prefs.selectedLogo) {
             onChange(prefs.copy(selectedLogo = it))
         }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        CartaoAtualizacao()
     }
 }

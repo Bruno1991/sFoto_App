@@ -1,6 +1,10 @@
 package br.saile.sfoto.camera
 
 import br.saile.sfoto.R
+import br.saile.sfoto.atualizacao.Atualizacoes
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.runtime.collectAsState
 
 import android.graphics.Bitmap
 import androidx.camera.core.ImageCapture
@@ -81,8 +85,16 @@ internal fun CameraTopBar(
         Spacer(Modifier.weight(1f))
         if (recording) RecordingTimer(recordStart)
         Spacer(Modifier.weight(1f))
+        // ponto na engrenagem: há versão nova do sFoto (detalhes em Configurações)
+        val novaVersao = Atualizacoes.estado.collectAsState().value.atualizacao != null
         IconButton(onClick = onSettings, enabled = !recording) {
-            Icon(Icons.Filled.Settings, stringResource(R.string.camera_settings), tint = Color.White, modifier = Modifier.size(30.dp).rotate(iconAngle))
+            BadgedBox(badge = { if (novaVersao) Badge() }) {
+                Icon(
+                    Icons.Filled.Settings,
+                    stringResource(R.string.camera_settings) + if (novaVersao) ", atualização disponível" else "",
+                    tint = Color.White, modifier = Modifier.size(30.dp).rotate(iconAngle),
+                )
+            }
         }
     }
 }

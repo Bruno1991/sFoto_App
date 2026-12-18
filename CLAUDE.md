@@ -21,9 +21,9 @@ No Git Bash, com `JAVA_HOME=/c/dev/jdk-17.0.2`:
 ```
 
 Publicar (só com OK): suba `versionCode` (major*10000 + minor*100 + patch) e `versionName` em `app/build.gradle.kts`,
-rode testes, lint e `assembleRelease`, teste o APK de release no A23, faça commit e push e crie a Release
-`vX.Y.Z` com `app-release.apk` renomeado para `sFoto-X.Y.Z.apk`. Repo público: Bruno1991/s_Foto_App (só `main`; os
-branches `arquivo/*` ficam locais).
+faça o commit e rode `python tools/publicar.py "o que mudou"` (testes, lint, APK assinado, manifesto assinado, tag
+`vX.Y.Z`, push e Release com `sFoto.apk`, `app_manifest.json` e `app_manifest.json.sig`). Teste o APK de release no A23
+antes. Repo público Bruno1991/s_Foto_App (só `main`; os branches `arquivo/*` ficam locais).
 
 ## Estrutura (`app/src/main/kotlin/br/saile/sfoto`)
 
@@ -31,6 +31,12 @@ branches `arquivo/*` ficam locais).
 - `camera/`: o sFoto do sHub (Compose): `CameraScreen` com as páginas câmera, galeria e configurações; `CameraCapture`
   (foto e vídeo), `StampPainter`/`StampText` (carimbo), `MediaRepository` (MediaStore, EXIF, `AddressResolver`),
   `MediaTrash`/`MediaIndex` (lixeira), `PhotoPrefs` (SharedPreferences).
+- `atualizacao/`: a atualização do app, no modelo do sHub (`AppUpdater`, `ManifestVerifier`, `ApkInstaller`,
+  `UpdateWorker`): o app lê `releases/latest/download/app_manifest.json` (+ `.sig`) do GitHub, confere a assinatura ECDSA
+  P-256 com `config/manifest_public_key.txt` (embutida no `BuildConfig`), baixa `releases/download/vX.Y.Z/sFoto.apk` com
+  retomada e SHA-256 e entrega ao instalador. Ao abrir: qualquer internet; a cada 6 h (WorkManager): só Wi-Fi sem
+  cobrança, baixa sozinho e notifica. Diferença do sHub: sem Worker (lê a Release pública direto) e o download segue o
+  redirecionamento do GitHub. O cartão fica no fim de Configurações; um ponto na engrenagem avisa versão nova.
 - `geo/` (UTM, geodésia), `aparelho/` (GPS, bússola, rota, `Internet`), `comum/` (formatos), `ui/` (tema e telas de
   configuração), vindos do núcleo do sHub.
 
@@ -42,6 +48,10 @@ branches `arquivo/*` ficam locais).
 - Arquivos: `sFoto_yyyyMMdd_HHmmss_SSS.jpg` e `sFoto_VID_...mp4`, em `Pictures/sFoto` e `Movies/sFoto`.
 - Correção que também valha para o sHub: o sHub tem a própria cópia, e cada uma é mudada no seu repositório.
 - Testes no Galaxy A23 (`adb -s RX8TA06NC3W`): o celular pode estar na mão do Bruno; print antes de cada toque.
+
+Chave de publicação dos manifestos: `C:\dev\.secrets\sfoto-manifest-signing.pem` (a pública em
+`config/manifest_public_key.txt`). **Perdê-la impede o aviso de atualização** (os aparelhos só aceitam manifestos dela;
+trocar de chave: acrescente a nova no arquivo, publique um app com as duas e só depois assine com a nova).
 
 Assinatura: variáveis `SFOTO_KEYSTORE_FILE`, `SFOTO_KEYSTORE_PASSWORD`, `SFOTO_KEY_ALIAS`, `SFOTO_KEY_PASSWORD` em
 `C:\dev\.env`, chave em `C:\dev\.secrets\sfoto-release.jks` (criada em 18/12/2026). **Perder a chave impede atualizar os celulares.**

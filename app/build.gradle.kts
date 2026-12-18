@@ -15,6 +15,11 @@ val env: Properties = Properties().apply {
 fun secret(name: String): String? =
     System.getenv(name)?.takeIf { it.isNotBlank() } ?: env.getProperty(name)?.trim()?.removeSurrounding("\"")?.takeIf { it.isNotBlank() }
 
+// chaves PÚBLICAS dos manifestos de atualização (uma por linha; "#" comenta): o app aceita qualquer uma
+val manifestKey = rootDir.resolve("config/manifest_public_key.txt").readLines().map { it.trim() }
+    .filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString(",")
+    .also { require(it.isNotEmpty()) { "config/manifest_public_key.txt sem chave" } }
+
 android {
     namespace = "br.saile.sfoto"
     compileSdk = 35
@@ -24,8 +29,11 @@ android {
         minSdk = 26
         targetSdk = 35
         // major*10000 + minor*100 + patch
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10001
+        versionName = "1.0.1"
+        // atualização: manifesto assinado da última Release deste repositório (como no sHub)
+        buildConfigField("String", "REPO", "\"Bruno1991/s_Foto_App\"")
+        buildConfigField("String", "MANIFEST_PUBLIC_KEY", "\"$manifestKey\"")
     }
 
     signingConfigs {
@@ -61,7 +69,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     testOptions.unitTests.isReturnDefaultValues = true
     lint {
         abortOnError = true
@@ -87,6 +98,7 @@ dependencies {
     implementation(libs.androidx.camera.effects)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidsvg)
+    implementation(libs.androidx.work.runtime)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

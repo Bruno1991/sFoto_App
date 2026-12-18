@@ -1,0 +1,4 @@
+# Chaves PÚBLICAS dos manifestos de atualização (ECDSA P-256, SPKI Base64), uma por linha.
+# A privada fica em C:\dev\.secrets\sfoto-manifest-signing.pem. Trocar de chave: acrescente a nova aqui,
+# publique um app com as duas e só depois assine com a nova.
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVQv9PHltm2dicmjOAxTxiu0swMh/gwpOKHEXvLDmKZPUzqcnJd0/x3bj5tTFYeQFThyDioTlmsOOmWPzYr5/ag==
