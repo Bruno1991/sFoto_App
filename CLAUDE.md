@@ -20,6 +20,11 @@ No Git Bash, com `JAVA_HOME=/c/dev/jdk-17.0.2`:
 ./gradlew :app:assembleRelease      # precisa das variáveis SFOTO_* (sem elas sai sem assinatura)
 ```
 
+Publicar (só com OK): suba `versionCode` (major*10000 + minor*100 + patch) e `versionName` em `app/build.gradle.kts`,
+rode testes, lint e `assembleRelease`, teste o APK de release no A23, faça commit e push e crie a Release
+`vX.Y.Z` com `app-release.apk` renomeado para `sFoto-X.Y.Z.apk`. Repo público: Bruno1991/s_Foto_App (só `main`; os
+branches `arquivo/*` ficam locais).
+
 ## Estrutura (`app/src/main/kotlin/br/saile/sfoto`)
 
 - `MainActivity.kt`: abre `CameraScreen`; voltar na câmera fecha o app.
@@ -39,4 +44,4 @@ No Git Bash, com `JAVA_HOME=/c/dev/jdk-17.0.2`:
 - Testes no Galaxy A23 (`adb -s RX8TA06NC3W`): o celular pode estar na mão do Bruno; print antes de cada toque.
 
 Assinatura: variáveis `SFOTO_KEYSTORE_FILE`, `SFOTO_KEYSTORE_PASSWORD`, `SFOTO_KEY_ALIAS`, `SFOTO_KEY_PASSWORD` em
-`C:\dev\.env`, chave em `C:\dev\.secrets` (ainda por criar). **Perder a chave impede atualizar os celulares.**
+`C:\dev\.env`, chave em `C:\dev\.secrets\sfoto-release.jks` (criada em 18/12/2026). **Perder a chave impede atualizar os celulares.**

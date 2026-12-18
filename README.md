@@ -4,6 +4,9 @@ Câmera de campo para Android: foto e vídeo com **carimbo** de UTM, coordenadas
 internet, o endereço. O carimbo sai gravado na imagem e no vídeo. Funciona sem internet; sem ela, o carimbo sai sem o
 endereço.
 
+**Instalar:** baixe o `sFoto-X.Y.Z.apk` em [Releases](https://github.com/Bruno1991/s_Foto_App/releases/latest).
+Na primeira vez, o Android pede para permitir "instalar apps desconhecidos".
+
 ## Como funciona
 
 O app abre direto na câmera. O carimbo aparece na tela enquanto você enquadra e sai igual na foto e no vídeo.
