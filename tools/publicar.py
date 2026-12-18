@@ -46,7 +46,8 @@ def canonical(obj: dict) -> bytes:
 
 
 def chaves_publicas() -> list[str]:
-    return [l.strip() for l in PUBLICAS.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    linhas = (l.strip() for l in PUBLICAS.read_text(encoding="utf-8").splitlines())
+    return [l for l in linhas if l and not l.startswith("#")]  # mesmo critério do build.gradle.kts
 
 
 def assinar(body: bytes) -> str:

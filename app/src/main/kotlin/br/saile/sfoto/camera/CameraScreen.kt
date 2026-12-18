@@ -141,8 +141,13 @@ private fun CameraPage(
         hasLocation = r[Manifest.permission.ACCESS_FINE_LOCATION] ?: hasLocation
         askedOnce = true
     }
-    /** Pede só o que ainda falta (câmera, microfone para o vídeo, localização e, no Android 9-, gravação). */
+    /**
+     * Pede só o que ainda falta (câmera, microfone para o vídeo, localização e, no Android 9-, gravação). Antes relê o
+     * que já foi concedido: liberado nas configurações do Android, nada é pedido e o estado da tela tem de acompanhar.
+     */
     fun requestPermissions() {
+        hasCamera = granted(context, Manifest.permission.CAMERA)
+        hasLocation = granted(context, Manifest.permission.ACCESS_FINE_LOCATION)
         val missing = REQUIRED_PERMISSIONS.filterNot { granted(context, it) }
         if (missing.isNotEmpty()) permissions.launch(missing.toTypedArray())
     }

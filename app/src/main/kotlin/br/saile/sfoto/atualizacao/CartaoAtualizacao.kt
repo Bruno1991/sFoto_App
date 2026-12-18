@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import br.saile.sfoto.BuildConfig
 import br.saile.sfoto.comum.Formats
 import kotlinx.coroutines.launch
+import java.io.File
 
 /** Atualização do app nas Configurações: versão instalada, procurar, baixar (qualquer internet) e instalar. */
 @Composable
@@ -36,8 +37,8 @@ fun CartaoAtualizacao() {
         if (Build.VERSION.SDK_INT >= 33) notificacoes.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (!s.verificando && s.baixados == null) Atualizacoes.verificar(context)
     }
-    fun instalar() {
-        val apk = s.apkPronto ?: return
+    // recebe o APK em vez de ler `s`: logo depois do download o collectAsState ainda não trouxe o estado novo
+    fun instalar(apk: File) {
         if (!Instalador.podeInstalar(context)) Instalador.abrirPermissao(context) else Instalador.instalar(context, apk)
     }
 
@@ -46,24 +47,25 @@ fun CartaoAtualizacao() {
         Text("Versão instalada: ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val nova = s.atualizacao
         val baixados = s.baixados
+        val apk = s.apkPronto
         when {
             s.verificando -> Text("Procurando atualização…")
             baixados != null && nova != null -> {
                 Text("Baixando sFoto ${nova.manifest.versionName}: ${Formats.bytes(baixados)} de ${Formats.bytes(nova.manifest.size)}")
                 LinearProgressIndicator(progress = { (baixados.toFloat() / nova.manifest.size).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             }
-            nova != null && s.apkPronto != null -> {
+            nova != null && apk != null -> {
                 Text("sFoto ${nova.manifest.versionName} pronto para instalar.")
-                Button(onClick = ::instalar, modifier = Modifier.fillMaxWidth()) { Text("Instalar") }
+                Button(onClick = { instalar(apk) }, modifier = Modifier.fillMaxWidth()) { Text("Instalar") }
             }
             nova != null -> {
                 Text("sFoto ${nova.manifest.versionName} disponível (${Formats.bytes(nova.manifest.size)}).")
-                Button(onClick = { scope.launch { if (Atualizacoes.baixar(context) != null) instalar() } }, modifier = Modifier.fillMaxWidth()) { Text("Baixar e instalar") }
+                Button(onClick = { scope.launch { Atualizacoes.baixar(context)?.let(::instalar) } }, modifier = Modifier.fillMaxWidth()) { Text("Baixar e instalar") }
             }
             s.ultimaVerificacao != null && s.erro == null -> Text("O sFoto está em dia.")
         }
         s.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (!s.verificando && baixados == null && s.apkPronto == null) {
+        if (!s.verificando && baixados == null && apk == null) {
             OutlinedButton(onClick = { scope.launch { Atualizacoes.verificar(context) } }, modifier = Modifier.fillMaxWidth()) { Text("Procurar atualização") }
         }
     }
