@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+App Android nativo "sFoto" (dono: Saile Repo, pacote `br.saile.sfoto`): câmera com carimbo (UTM, GEO, altitude, azimute,
+data e hora, endereço), galeria, lixeira de 30 dias e configurações do carimbo. Textos, docs e commits em pt-BR.
+**Publicar (push, Release) só com OK do usuário.**
+
+Veio do sFoto do sHub (`../s_Hub_App/android/feature/camera` e as peças de `core/` e `data/device` que ele usa), copiado
+em 18/12/2026. O sHub continua com o dele até o Bruno tirar (o sHub vai sumir no futuro); **não** é mais o hub
+Ferramentas de Campo (`s_HFC_App`): essa ideia foi desfeita (a versão web está no branch `arquivo/web`, e a câmera no
+kit, no branch `arquivo/sfoto-no-kit` do `s_HFC_App`).
+
+## Comandos
+
+No Git Bash, com `JAVA_HOME=/c/dev/jdk-17.0.2`:
+
+```
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleRelease      # precisa das variáveis SFOTO_* (sem elas sai sem assinatura)
+```
+
+## Estrutura (`app/src/main/kotlin/br/saile/sfoto`)
+
+- `MainActivity.kt`: abre `CameraScreen`; voltar na câmera fecha o app.
+- `camera/`: o sFoto do sHub (Compose): `CameraScreen` com as páginas câmera, galeria e configurações; `CameraCapture`
+  (foto e vídeo), `StampPainter`/`StampText` (carimbo), `MediaRepository` (MediaStore, EXIF, `AddressResolver`),
+  `MediaTrash`/`MediaIndex` (lixeira), `PhotoPrefs` (SharedPreferences).
+- `geo/` (UTM, geodésia), `aparelho/` (GPS, bússola, rota, `Internet`), `comum/` (formatos), `ui/` (tema e telas de
+  configuração), vindos do núcleo do sHub.
+
+## Regras
+
+- Endereço pelo Geocoder com internet validada em qualquer rede (Wi-Fi ou dados móveis), decisão do Bruno. O `place`
+  (endereço sem internet, que no sHub vem do banco de endereços e barra o Geocoder na zona rural) fica vazio aqui: o
+  sFoto não tem banco de endereços, então o Geocoder é consultado em qualquer lugar.
+- Arquivos: `sFoto_yyyyMMdd_HHmmss_SSS.jpg` e `sFoto_VID_...mp4`, em `Pictures/sFoto` e `Movies/sFoto`.
+- Correção que também valha para o sHub: o sHub tem a própria cópia, e cada uma é mudada no seu repositório.
+- Testes no Galaxy A23 (`adb -s RX8TA06NC3W`): o celular pode estar na mão do Bruno; print antes de cada toque.
+
+Assinatura: variáveis `SFOTO_KEYSTORE_FILE`, `SFOTO_KEYSTORE_PASSWORD`, `SFOTO_KEY_ALIAS`, `SFOTO_KEY_PASSWORD` em
+`C:\dev\.env`, chave em `C:\dev\.secrets` (ainda por criar). **Perder a chave impede atualizar os celulares.**

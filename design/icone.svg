@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="40" y="132" width="432" height="300" rx="56" fill="#263238"/>
+  <path d="M176 132l28-52h104l28 52z" fill="#37474f"/>
+  <rect x="72" y="104" width="72" height="40" rx="12" fill="#37474f"/>
+  <circle cx="256" cy="282" r="112" fill="#eceff1"/>
+  <circle cx="256" cy="282" r="88" fill="#0288d1"/>
+  <circle cx="256" cy="282" r="50" fill="#01579b"/>
+  <circle cx="232" cy="258" r="16" fill="#b3e5fc"/>
+  <circle cx="420" cy="180" r="14" fill="#ffca28"/>
+  <rect x="300" y="380" width="200" height="104" rx="20" fill="#ffeb3b"/>
+  <text x="400" y="451" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" text-anchor="middle" fill="#212121">UTM</text>
+</svg>
