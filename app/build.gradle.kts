@@ -29,8 +29,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // major*10000 + minor*100 + patch
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
         // atualização: manifesto assinado da última Release deste repositório
         buildConfigField("String", "REPO", "\"Bruno1991/s_Foto_App\"")
         buildConfigField("String", "MANIFEST_PUBLIC_KEY", "\"$manifestKey\"")
